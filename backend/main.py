@@ -19,11 +19,12 @@ app = FastAPI(title="PDF Template Extractor")
 
 _raw_origins = os.getenv("ALLOWED_ORIGINS", "http://localhost:3000,http://192.168.0.9:3000")
 ALLOWED_ORIGINS = [o.strip() for o in _raw_origins.split(",")]
+_wildcard = ALLOWED_ORIGINS == ["*"]
 
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
-    allow_credentials=True,
+    allow_credentials=not _wildcard,
     allow_methods=["*"],
     allow_headers=["*"],
 )
