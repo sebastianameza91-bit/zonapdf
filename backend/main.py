@@ -1,4 +1,4 @@
-from fastapi import FastAPI, UploadFile, File, BackgroundTasks, Depends, HTTPException, Form
+from fastapi import FastAPI, UploadFile, File, BackgroundTasks, Depends, HTTPException, Form, Header
 from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
@@ -60,11 +60,19 @@ class TemplateCreate(BaseModel):
 # ── Templates CRUD ─────────────────────────────────────────────────────────────
 
 @app.post("/templates", status_code=201)
-def create_template(data: TemplateCreate, db: Session = Depends(get_db)):
-    if db.query(Template).filter(Template.name == data.name).first():
+def create_template(
+    data: TemplateCreate,
+    db: Session = Depends(get_db),
+    x_user_id: str | None = Header(default=None),
+):
+    conflict = db.query(Template).filter(
+        Template.name == data.name,
+        Template.user_id == x_user_id,
+    ).first()
+    if conflict:
         raise HTTPException(status_code=400, detail="Ya existe una plantilla con ese nombre")
 
-    template = Template(name=data.name)
+    template = Template(name=data.name, user_id=x_user_id)
     db.add(template)
     db.flush()
 
@@ -77,17 +85,29 @@ def create_template(data: TemplateCreate, db: Session = Depends(get_db)):
 
 
 @app.get("/templates")
-def list_templates(db: Session = Depends(get_db)):
-    templates = db.query(Template).order_by(Template.created_at.desc()).all()
-    return [
-        {"id": t.id, "name": t.name, "fields_count": len(t.fields)}
-        for t in templates
-    ]
+def list_templates(
+    db: Session = Depends(get_db),
+    x_user_id: str | None = Header(default=None),
+):
+    templates = (
+        db.query(Template)
+        .filter(Template.user_id == x_user_id)
+        .order_by(Template.created_at.desc())
+        .all()
+    )
+    return [{"id": t.id, "name": t.name, "fields_count": len(t.fields)} for t in templates]
 
 
 @app.get("/templates/{template_id}")
-def get_template(template_id: int, db: Session = Depends(get_db)):
-    template = db.query(Template).filter(Template.id == template_id).first()
+def get_template(
+    template_id: int,
+    db: Session = Depends(get_db),
+    x_user_id: str | None = Header(default=None),
+):
+    template = db.query(Template).filter(
+        Template.id == template_id,
+        Template.user_id == x_user_id,
+    ).first()
     if not template:
         raise HTTPException(status_code=404, detail="Plantilla no encontrada")
 

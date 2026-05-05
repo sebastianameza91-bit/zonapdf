@@ -4,6 +4,8 @@ import { useState, useRef, useEffect, useCallback } from "react";
 import type { ApiTemplate } from "@/lib/types";
 import { fieldToZone } from "@/lib/types";
 import { listTemplates, startBatch, getBatchStatus, batchDownloadUrl } from "@/lib/api";
+import AuthButton from "@/components/AuthButton";
+import { useAuth } from "@/context/AuthContext";
 
 interface FileStatus {
   file: File;
@@ -20,6 +22,7 @@ export default function ProcessPage() {
   const [jobId, setJobId] = useState<string | null>(null);
   const [jobError, setJobError] = useState<string | null>(null);
   const [loadingTemplates, setLoadingTemplates] = useState(true);
+  const { user } = useAuth();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -112,6 +115,7 @@ export default function ProcessPage() {
       <header className="bg-white border-b border-gray-200 px-6 py-4 flex items-center gap-4">
         <a href="/" className="text-gray-400 hover:text-gray-600 text-sm">← Inicio</a>
         <h1 className="text-lg font-bold text-gray-800">Procesamiento por lotes</h1>
+        <div className="ml-auto"><AuthButton /></div>
       </header>
 
       <div className="max-w-4xl mx-auto px-6 py-8 space-y-6">

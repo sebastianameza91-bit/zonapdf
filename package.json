@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "firebase": "^12.12.1",
     "next": "16.2.4",
     "pdfjs-dist": "^4.4.168",
     "react": "19.2.4",

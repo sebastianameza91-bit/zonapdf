@@ -5,10 +5,13 @@ import dynamic from "next/dynamic";
 import type { Zone } from "@/lib/types";
 import { zoneToField, generateId } from "@/lib/types";
 import { createTemplate, uploadPreview } from "@/lib/api";
+import AuthButton from "@/components/AuthButton";
+import { useAuth } from "@/context/AuthContext";
 
 const PdfZoneEditor = dynamic(() => import("@/components/PdfZoneEditor"), { ssr: false });
 
 export default function EditorPage() {
+  const { user } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [zones, setZones] = useState<Zone[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
@@ -69,6 +72,7 @@ export default function EditorPage() {
         <a href="/" className="text-gray-400 hover:text-gray-600 text-sm">← Inicio</a>
         <h1 className="text-lg font-bold text-gray-800">Editor de plantilla</h1>
         <div className="ml-auto flex items-center gap-3">
+          <AuthButton />
           <input
             className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 w-48"
             placeholder="Nombre de la plantilla"
@@ -90,6 +94,11 @@ export default function EditorPage() {
         </div>
       </header>
 
+      {!user && (
+        <div className="bg-yellow-50 border-b border-yellow-200 px-6 py-2 text-sm text-yellow-700">
+          Iniciá sesión para guardar tus plantillas en la nube.
+        </div>
+      )}
       {saveError && (
         <div className="bg-red-50 border-b border-red-200 px-6 py-2 text-sm text-red-700">
           {saveError}
