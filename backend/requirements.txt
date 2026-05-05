@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+pdfplumber
+pandas
+openpyxl
+python-multipart
+sqlalchemy
+pymupdf
+pytesseract
+Pillow
+psycopg2-binary
